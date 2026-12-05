@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title id="pageTitle">Ceylon Buddhist College - Gampaha | Admission</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root { --navy: #0f2c59; --gold: #d4af37; --bg: #f4f6fa; --card: #ffffff; --border: #cbd5e1; }
+    * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; }
+    body { margin: 0; background: var(--bg); color: #1e293b; }
+    .hero { background: linear-gradient(135deg, var(--navy), #1a4382); color: #fff; padding: 20px 16px; text-align: center; border-bottom: 4px solid var(--gold); }
+    .hero img.logo { width: 110px; height: 110px; object-fit: contain; background: #fff; border-radius: 50%; padding: 6px; border: 3px solid var(--gold); }
+    .hero h1 { margin: 10px 0 4px; font-size: 1.5rem; }
+    .hero p { margin: 2px 0; font-size: 0.9rem; opacity: 0.92; }
+    .container { max-width: 920px; margin: 20px auto; padding: 0 14px 40px; }
+    .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .nav-tabs button { flex: 1; min-width: 140px; padding: 11px; border: none; border-radius: 8px; background: #e2e8f0; color: var(--navy); font-weight: 700; cursor: pointer; }
+    .nav-tabs button.active { background: var(--navy); color: #fff; border-bottom: 3px solid var(--gold); }
+    .card { background: var(--card); border-radius: 12px; padding: 20px; box-shadow: 0 4px 16px rgba(15,44,89,0.08); margin-bottom: 20px; }
+    .section-title { background: #eef3fb; color: var(--navy); padding: 8px 12px; border-left: 4px solid var(--navy); font-weight: 700; margin: 18px 0 12px; border-radius: 4px; font-size: 0.95rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 5px; }
+    input[type="text"], input[type="tel"], input[type="date"] { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 7px; font-size: 0.95rem; }
+    .checkbox-row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+    .checkbox-row label { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; cursor: pointer; }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+    button.btn { padding: 12px 18px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.95rem; }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-gold { background: var(--gold); color: #111; }
+    .success-box { background: #ecfdf5; border: 2px solid #16a34a; border-radius: 10px; padding: 16px; margin-top: 16px; }
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+    .gallery-item { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #fff; }
+    .gallery-item img { width: 100%; height: 170px; object-fit: cover; display: block; }
+    .gallery-caption { padding: 8px; font-size: 0.85rem; font-weight: 600; text-align: center; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <header class="hero">
+    <img id="schoolLogo" class="logo" src="IMG-20261205-WA0042.jpg" alt="School Logo" />
+    <h1 id="schoolName">Ceylon Buddhist College - Gampaha</h1>
+    <p id="schoolSubtitle">STUDENT ADMISSION APPLICATION</p>
+    <p id="schoolContact">Tel: 070 275 5284 | 071 753 3483 | Web: www.buddhistcollege.lk</p>
+  </header>
+
+  <div class="container">
+    <div class="nav-tabs">
+      <button id="tab-admission" class="active" onclick="switchTab('admission')">Admission Form</button>
+      <button id="tab-gallery" onclick="switchTab('gallery')">Gallery</button>
+    </div>
+
+    <!-- ADMISSION FORM -->
+    <section id="sec-admission" class="card">
+      <h2 style="margin-top:0; color:var(--navy);">STUDENT ADMISSION DETAILS</h2>
+
+      <form id="admissionForm" onsubmit="submitApplication(event)">
+        <div class="section-title">PERSONAL INFORMATION</div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" id="fullName" required />
+          </div>
+          <div class="form-group">
+            <label>Name with Initials *</label>
+            <input type="text" id="nameInitials" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Address *</label>
+          <input type="text" id="address" required />
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Last School Attended</label>
+            <input type="text" id="lastSchool" />
+          </div>
+          <div class="form-group">
+            <label>Last Grade Attended</label>
+            <input type="text" id="lastGrade" />
+          </div>
+        </div>
+
+        <div class="section-title">ADMISSION DETAILS</div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Grade Applying For *</label>
+            <input type="text" id="gradeApplying" required />
+          </div>
+          <div class="form-group">
+            <label>Medium of Instruction</label>
+            <div class="checkbox-row">
+              <label><input type="checkbox" name="medium" value="Sinhala" /> Sinhala</label>
+              <label><input type="checkbox" name="medium" value="English" /> English</label>
+              <label>
+                <input type="checkbox" id="mediumOtherCheck" /> Other:
+                <input type="text" id="mediumOtherText" style="width:110px; padding:5px;" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-title">PARENT / GUARDIAN INFORMATION</div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Name of Mother / Father / Guardian *</label>
+            <input type="text" id="guardianName" required />
+          </div>
+          <div class="form-group">
+            <label>Telephone Number / WhatsApp Number *</label>
+            <input type="tel" id="whatsappNumber" required placeholder="07XXXXXXXX" />
+          </div>
+        </div>
+
+        <div class="section-title">EMERGENCY CONTACT INFORMATION</div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Name of Emergency Contact Person *</label>
+            <input type="text" id="emergencyName" required />
+          </div>
+          <div class="form-group">
+            <label>Emergency Contact Number</label>
+            <input type="tel" id="emergencyPhone" />
+          </div>
+        </div>
+
+        <div id="customFieldsContainer" class="grid-2"></div>
+
+        <div class="form-group" style="max-width:240px;">
+          <label>Date</label>
+          <input type="date" id="appDate" />
+        </div>
+
+        <div class="btn-row">
+          <button type="submit" id="submitBtn" class="btn btn-primary">1. Submit & Download Application PDF</button>
+        </div>
+      </form>
+
+      <!-- AFTER SUBMIT & DOWNLOAD -->
+      <div id="afterSubmitBox" class="success-box hidden">
+        <h3 style="margin-top:0; color:#15803d;">ලියාපදිංචිය සාර්ථකයි! (Reg No: <span id="displayRegNo"></span>)</h3>
+        <p style="margin:6px 0 12px; font-size:0.92rem;">
+          ඔබගේ Application PDF එක දැනටමත් Download වී ඇත. දැන් පහත බොත්තම ඔබා <strong>ආයතනයේ WhatsApp අංකයට</strong> එම PDF එක යවන්න.
+        </p>
+        <div class="btn-row" style="margin-top:8px;">
+          <button type="button" class="btn btn-green" onclick="sendPDFNoticeToInstituteWhatsApp()">2. Send Application PDF to Institute WhatsApp</button>
+          <button type="button" class="btn btn-gold" onclick="reDownloadPDF()">Download PDF Again</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GALLERY -->
+    <section id="sec-gallery" class="card hidden">
+      <h2 style="margin-top:0; color:var(--navy);">School Gallery</h2>
+      <div id="galleryGrid" class="gallery-grid"></div>
+    </section>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzXmpdyvX9Nf1GQe9BDrzVk6COSdZImBrdacX-MSU_npnZUY5Wk4KUoOPQanNPCB1nG9w/exec";
+
+    let appConfig = {
+      schoolName: "Ceylon Buddhist College - Gampaha",
+      subtitle: "STUDENT ADMISSION APPLICATION",
+      contact: "Tel: 070 275 5284 | 071 753 3483 | Web: www.buddhistcollege.lk",
+      logo: "IMG-20261205-WA0042.jpg",
+      instituteWhatsApp: "94702755284",
+      customFields: []
+    };
+
+    let galleryItems = [
+      { title: "Ceylon Buddhist College - Gampaha", img: "IMG-20261205-WA0045.jpg" },
+      { title: "අපගේ පාසලේ විශේෂතා", img: "IMG-20261205-WA0044.jpg" },
+      { title: "College Crest", img: "IMG-20261205-WA0042.jpg" }
+    ];
+
+    let submittedStudent = null;
+
+    async function loadRemoteData() {
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=getAll`);
+        const data = await res.json();
+        if (data.config && Object.keys(data.config).length) {
+          appConfig = { ...appConfig, ...data.config };
+        }
+        if (data.gallery && Array.isArray(data.gallery)) {
+          galleryItems = data.gallery;
+        }
+      } catch (err) {
+        console.error("Failed to sync with Google Sheet:", err);
+      }
+      renderPage();
+    }
+
+    function renderPage() {
+      document.getElementById("pageTitle").textContent = appConfig.schoolName + " | Admission";
+      document.getElementById("schoolName").textContent = appConfig.schoolName;
+      document.getElementById("schoolSubtitle").textContent = appConfig.subtitle;
+      document.getElementById("schoolContact").textContent = appConfig.contact;
+      document.getElementById("schoolLogo").src = appConfig.logo;
+
+      const cfBox = document.getElementById("customFieldsContainer");
+      cfBox.innerHTML = "";
+      (appConfig.customFields || []).forEach(lbl => {
+        const div = document.createElement("div");
+        div.className = "form-group";
+        div.innerHTML = `<label>${lbl}</label><input type="text" class="custom-field-input" data-label="${lbl}" />`;
+        cfBox.appendChild(div);
+      });
+
+      const gGrid = document.getElementById("galleryGrid");
+      gGrid.innerHTML = galleryItems.map(item => `
+        <div class="gallery-item">
+          <img src="${item.img}" alt="${item.title}" />
+          <div class="gallery-caption">${item.title || ""}</div>
+        </div>
+      `).join("");
+    }
+
+    function switchTab(tab) {
+      ["admission", "gallery"].forEach(t => {
+        document.getElementById("sec-" + t).classList.toggle("hidden", t !== tab);
+        document.getElementById("tab-" + t).classList.toggle("active", t === tab);
+      });
+    }
+
+    function collectData() {
+      const mediums = Array.from(document.querySelectorAll('input[name="medium"]:checked')).map(c => c.value);
+      if (document.getElementById("mediumOtherCheck").checked) {
+        const txt = document.getElementById("mediumOtherText").value.trim();
+        if (txt) mediums.push("Other: " + txt);
+      }
+      const customData = {};
+      document.querySelectorAll(".custom-field-input").forEach(i => {
+        customData[i.dataset.label] = i.value.trim();
+      });
+
+      return {
+        fullName: document.getElementById("fullName").value.trim(),
+        nameInitials: document.getElementById("nameInitials").value.trim(),
+        address: document.getElementById("address").value.trim(),
+        lastSchool: document.getElementById("lastSchool").value.trim(),
+        lastGrade: document.getElementById("lastGrade").value.trim(),
+        gradeApplying: document.getElementById("gradeApplying").value.trim(),
+        medium: mediums.join(", "),
+        guardianName: document.getElementById("guardianName").value.trim(),
+        whatsappNumber: document.getElementById("whatsappNumber").value.trim(),
+        emergencyName: document.getElementById("emergencyName").value.trim(),
+        emergencyPhone: document.getElementById("emergencyPhone").value.trim(),
+        date: document.getElementById("appDate").value || new Date().toISOString().slice(0, 10),
+        customData
+      };
+    }
+
+    function createPDF(student) {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+
+      doc.setFillColor(15, 44, 89);
+      doc.rect(0, 0, 210, 34, "F");
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(15);
+      doc.text(appConfig.schoolName, 14, 14);
+      doc.setFontSize(10);
+      doc.text(appConfig.subtitle + "  |  Reg No: " + (student.regNo || "PENDING"), 14, 22);
+      doc.text(appConfig.contact, 14, 29);
+
+      doc.setTextColor(20, 20, 20);
+      doc.setFontSize(11);
+      let y = 44;
+      const rows = [
+        ["Registration No", student.regNo || "-"],
+        ["Full Name", student.fullName],
+        ["Name with Initials", student.nameInitials],
+        ["Address", student.address],
+        ["Last School Attended", student.lastSchool],
+        ["Last Grade Attended", student.lastGrade],
+        ["Grade Applying For", student.gradeApplying],
+        ["Medium of Instruction", student.medium],
+        ["Mother / Father / Guardian", student.guardianName],
+        ["Telephone / WhatsApp", student.whatsappNumber],
+        ["Emergency Contact", student.emergencyName],
+        ["Emergency Phone", student.emergencyPhone],
+        ["Date", student.date]
+      ];
+      Object.entries(student.customData || {}).forEach(([k, v]) => rows.push([k, v]));
+
+      rows.forEach(([label, val]) => {
+        if (y > 275) { doc.addPage(); y = 20; }
+        doc.setFont(undefined, "bold");
+        doc.text(`${label}:`, 14, y);
+        doc.setFont(undefined, "normal");
+        doc.text(String(val || "-"), 78, y);
+        y += 9;
+      });
+
+      const fileName = `${student.regNo || "Application"}_${(student.nameInitials || "Student").replace(/\s+/g, "_")}.pdf`;
+      doc.save(fileName);
+    }
+
+    async function submitApplication(e) {
+      e.preventDefault();
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.textContent = "Saving to Admin & Generating PDF...";
+
+      const student = collectData();
+      let regNo = "CBC-" + Date.now().toString().slice(-4);
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "registerStudent", student })
+        });
+        const result = await res.json();
+        if (result.regNo) regNo = result.regNo;
+      } catch (err) {
+        alert("Network error while saving to Google Sheet. PDF will still download.");
+      }
+
+      student.regNo = regNo;
+      submittedStudent = student;
+
+      createPDF(student);
+
+      document.getElementById("displayRegNo").textContent = regNo;
+      document.getElementById("afterSubmitBox").classList.remove("hidden");
+
+      btn.disabled = false;
+      btn.textContent = "1. Submit & Download Application PDF";
+    }
+
+    function reDownloadPDF() {
+      if (submittedStudent) createPDF(submittedStudent);
+    }
+
+    function sendPDFNoticeToInstituteWhatsApp() {
+      if (!submittedStudent) return;
+      let instPhone = (appConfig.instituteWhatsApp || "94702755284").replace(/\D/g, "");
+      if (instPhone.startsWith("0") && instPhone.length === 10) {
+        instPhone = "94" + instPhone.slice(1);
+      }
+      const s = submittedStudent;
+      const msg =
+`*${appConfig.schoolName} - New Admission Application*\n` +
+`Reg No: *${s.regNo}*\n` +
+`Student: *${s.fullName}* (${s.nameInitials})\n` +
+`Grade: ${s.gradeApplying} (${s.medium || "-"})\n` +
+`Guardian: ${s.guardianName} (${s.whatsappNumber})\n\n` +
+`_(I have attached the downloaded Application PDF below)_`;
+
+      window.open(`https://wa.me/${instPhone}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    document.getElementById("appDate").value = new Date().toISOString().slice(0, 10);
+    loadRemoteData();
+  </script>
+</body>
+</html>
