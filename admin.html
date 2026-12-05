@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel | Ceylon Buddhist College</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root { --navy: #0f2c59; --gold: #d4af37; --bg: #f1f5f9; --card: #ffffff; --border: #cbd5e1; }
+    * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; }
+    body { margin: 0; background: var(--bg); color: #1e293b; }
+    header { background: var(--navy); color: #fff; padding: 16px 20px; border-bottom: 4px solid var(--gold); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    header h1 { margin: 0; font-size: 1.25rem; }
+    .container { max-width: 1100px; margin: 20px auto; padding: 0 14px 40px; }
+    .card { background: var(--card); border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 14px rgba(15,44,89,0.07); }
+    h2 { margin-top: 0; color: var(--navy); font-size: 1.15rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 5px; }
+    input[type="text"], input[type="tel"], input[type="date"], input[type="file"], textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 7px; font-size: 0.94rem; }
+    button.btn { padding: 10px 14px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.88rem; }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-gold { background: var(--gold); color: #111; }
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-red { background: #dc2626; color: #fff; }
+    .field-tag { display: inline-flex; align-items: center; gap: 8px; background: #eef3fb; padding: 6px 10px; border-radius: 6px; margin: 4px; font-size: 0.88rem; font-weight: 600; }
+    .gallery-admin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-top: 12px; }
+    .g-card { border: 1px solid var(--border); border-radius: 8px; padding: 8px; background: #fff; text-align: center; }
+    .g-card img { width: 100%; height: 130px; object-fit: cover; border-radius: 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-top: 10px; }
+    th, td { border: 1px solid var(--border); padding: 8px; text-align: left; }
+    th { background: #eef3fb; color: var(--navy); }
+    .table-wrap { overflow-x: auto; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Admin Panel — Ceylon Buddhist College</h1>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-green" onclick="loadAllFromSheet()">Refresh Data</button>
+      <button class="btn btn-gold" onclick="window.location.href='index.html'">Open Admission Page</button>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <!-- 1. REGISTERED STUDENTS -->
+    <section class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <h2 style="margin:0;">1. Registered Students (<span id="regCount">0</span>)</h2>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input type="text" id="filterGrade" placeholder="Filter by Grade..." oninput="renderStudents()" style="width:180px; padding:7px 10px;" />
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Reg No</th>
+              <th>Full Name</th>
+              <th>Initials</th>
+              <th>Grade</th>
+              <th>Medium</th>
+              <th>Guardian</th>
+              <th>WhatsApp</th>
+              <th>Date</th>
+              <th>PDF / Action</th>
+            </tr>
+          </thead>
+          <tbody id="studentsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 2. CLASS ATTENDANCE TO WHATSAPP -->
+    <section class="card">
+      <h2>2. Class Attendance (Send to WhatsApp)</h2>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Class / Grade</label>
+          <input type="text" id="attClass" placeholder="e.g. Grade 10" />
+        </div>
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="attDate" />
+        </div>
+      </div>
+      <div id="attChecklist" style="max-height:240px; overflow-y:auto; border:1px solid var(--border); border-radius:8px; padding:8px; margin-bottom:12px;"></div>
+      <button class="btn btn-green" onclick="sendAttendanceWhatsApp()">Send Attendance to WhatsApp</button>
+    </section>
+
+    <!-- 3. WHATSAPP GROUP & INSTITUTE NUMBER & ADMIN BROADCAST -->
+    <section class="card">
+      <h2>3. Institute WhatsApp, Group Link & Admin Broadcast</h2>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Institute WhatsApp Number (Parents send PDFs here)</label>
+          <input type="tel" id="cfgInstituteWA" placeholder="94702755284" />
+        </div>
+        <div class="form-group">
+          <label>WhatsApp Group Invite Link</label>
+          <input type="text" id="cfgGroupLink" placeholder="https://chat.whatsapp.com/..." />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Admin Message to WhatsApp Group</label>
+        <textarea id="adminMsg" rows="3" placeholder="Type message for WhatsApp group..."></textarea>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="saveConfigToSheet()">Save Settings</button>
+        <button class="btn btn-green" onclick="broadcastToGroup()">Send Message to WhatsApp Group</button>
+      </div>
+    </section>
+
+    <!-- 4. SCHOOL NAME, LOGO & FORM FIELDS -->
+    <section class="card">
+      <h2>4. Change School Name, Logo & Application Fields</h2>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>School Name</label>
+          <input type="text" id="cfgSchoolName" />
+        </div>
+        <div class="form-group">
+          <label>Subtitle</label>
+          <input type="text" id="cfgSubtitle" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Contact Line</label>
+          <input type="text" id="cfgContact" />
+        </div>
+        <div class="form-group">
+          <label>Upload New Logo</label>
+          <input type="file" accept="image/*" onchange="uploadLogo(event)" />
+        </div>
+      </div>
+      <img id="previewLogo" src="IMG-20261205-WA0042.jpg" style="width:76px; height:76px; object-fit:contain; border-radius:50%; border:1px solid var(--border); padding:4px;" />
+
+      <div style="margin-top:14px;">
+        <label>Add New Field to Admission Form</label>
+        <div style="display:flex; gap:8px; margin-bottom:8px;">
+          <input type="text" id="newFieldInput" placeholder="e.g. Birth Certificate No" style="max-width:300px;" />
+          <button class="btn btn-primary" onclick="addField()">+ Add Field</button>
+        </div>
+        <div id="customFieldsBox"></div>
+      </div>
+
+      <button class="btn btn-green" style="margin-top:12px;" onclick="saveConfigToSheet()">Save School & Form Changes</button>
+    </section>
+
+    <!-- 5. GALLERY MANAGER -->
+    <section class="card">
+      <h2>5. Gallery Manager (Add / Delete Photos)</h2>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Photo Title</label>
+          <input type="text" id="galTitle" placeholder="Photo caption" />
+        </div>
+        <div class="form-group">
+          <label>Upload Photo</label>
+          <input type="file" accept="image/*" onchange="addGalleryPhoto(event)" />
+        </div>
+      </div>
+      <div id="galleryAdminGrid" class="gallery-admin-grid"></div>
+    </section>
+
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzXmpdyvX9Nf1GQe9BDrzVk6COSdZImBrdacX-MSU_npnZUY5Wk4KUoOPQanNPCB1nG9w/exec";
+
+    let config = {
+      schoolName: "Ceylon Buddhist College - Gampaha",
+      subtitle: "STUDENT ADMISSION APPLICATION",
+      contact: "Tel: 070 275 5284 | 071 753 3483 | Web: www.buddhistcollege.lk",
+      logo: "IMG-20261205-WA0042.jpg",
+      instituteWhatsApp: "94702755284",
+      whatsappGroupLink: "",
+      customFields: []
+    };
+
+    let gallery = [
+      { title: "Ceylon Buddhist College - Gampaha", img: "IMG-20261205-WA0045.jpg" },
+      { title: "අපගේ පාසලේ විශේෂතා", img: "IMG-20261205-WA0044.jpg" },
+      { title: "College Crest", img: "IMG-20261205-WA0042.jpg" }
+    ];
+
+    let students = [];
+
+    async function loadAllFromSheet() {
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=getAll`);
+        const data = await res.json();
+        if (data.config && Object.keys(data.config).length) config = { ...config, ...data.config };
+        if (data.gallery && Array.isArray(data.gallery)) gallery = data.gallery;
+        if (Array.isArray(data.students)) students = data.students;
+      } catch (err) {
+        alert("Error loading data from Google Sheet.");
+      }
+      populateUI();
+    }
+
+    function populateUI() {
+      document.getElementById("cfgSchoolName").value = config.schoolName;
+      document.getElementById("cfgSubtitle").value = config.subtitle;
+      document.getElementById("cfgContact").value = config.contact;
+      document.getElementById("cfgInstituteWA").value = config.instituteWhatsApp || "94702755284";
+      document.getElementById("cfgGroupLink").value = config.whatsappGroupLink || "";
+      document.getElementById("previewLogo").src = config.logo;
+      renderFields();
+      renderGallery();
+      renderStudents();
+      renderAttendance();
+    }
+
+    function renderStudents() {
+      const filter = document.getElementById("filterGrade").value.trim().toLowerCase();
+      const filtered = filter
+        ? students.filter(s => (s.gradeApplying || "").toLowerCase().includes(filter))
+        : students;
+
+      document.getElementById("regCount").textContent = filtered.length;
+      const tbody = document.getElementById("studentsBody");
+      if (!filtered.length) {
+        tbody.innerHTML = "<tr><td colspan='9'>No registered students found.</td></tr>";
+        return;
+      }
+      tbody.innerHTML = filtered.map((s) => `
+        <tr>
+          <td><strong>${s.regNo}</strong></td>
+          <td>${s.fullName}</td>
+          <td>${s.nameInitials}</td>
+          <td>${s.gradeApplying}</td>
+          <td>${s.medium || "-"}</td>
+          <td>${s.guardianName}</td>
+          <td>${s.whatsappNumber}</td>
+          <td>${s.date}</td>
+          <td>
+            <button class="btn btn-gold" style="padding:4px 8px; font-size:0.78rem;" onclick='downloadStudentPDF(${JSON.stringify(s)})'>PDF</button>
+            <button class="btn btn-red" style="padding:4px 8px; font-size:0.78rem;" onclick="deleteStudent('${s.regNo}')">Delete</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function renderAttendance() {
+      const box = document.getElementById("attChecklist");
+      if (!students.length) {
+        box.innerHTML = "<p style='margin:6px;'>No registered students yet.</p>";
+        return;
+      }
+      box.innerHTML = students.map((s, i) => `
+        <div style="padding:6px; border-bottom:1px solid #e2e8f0;">
+          <label style="margin:0; display:flex; align-items:center; gap:8px; cursor:pointer;">
+            <input type="checkbox" class="att-cb" value="${s.regNo} - ${s.fullName}" checked />
+            <span><strong>${i + 1}.</strong> [${s.regNo}] ${s.fullName} (${s.gradeApplying})</span>
+          </label>
+        </div>
+      `).join("");
+    }
+
+    function downloadStudentPDF(s) {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.setFillColor(15, 44, 89);
+      doc.rect(0, 0, 210, 32, "F");
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(14);
+      doc.text(config.schoolName, 14, 14);
+      doc.setFontSize(10);
+      doc.text("Reg No: " + s.regNo + " | " + config.subtitle, 14, 24);
+
+      doc.setTextColor(20, 20, 20);
+      let y = 42;
+      const rows = [
+        ["Reg No", s.regNo],
+        ["Full Name", s.fullName],
+        ["Name with Initials", s.nameInitials],
+        ["Address", s.address],
+        ["Last School", s.lastSchool],
+        ["Last Grade", s.lastGrade],
+        ["Grade Applying For", s.gradeApplying],
+        ["Medium", s.medium],
+        ["Guardian", s.guardianName],
+        ["WhatsApp", s.whatsappNumber],
+        ["Emergency Contact", s.emergencyName],
+        ["Emergency Phone", s.emergencyPhone],
+        ["Date", s.date]
+      ];
+      rows.forEach(([k, v]) => {
+        doc.setFont(undefined, "bold"); doc.text(`${k}:`, 14, y);
+        doc.setFont(undefined, "normal"); doc.text(String(v || "-"), 75, y);
+        y += 9;
+      });
+      doc.save(`${s.regNo}_${s.nameInitials}.pdf`);
+    }
+
+    async function deleteStudent(regNo) {
+      if (!confirm(`Delete student ${regNo}?`)) return;
+      await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "deleteStudent", regNo })
+      });
+      students = students.filter(s => s.regNo !== regNo);
+      renderStudents();
+      renderAttendance();
+    }
+
+    function uploadLogo(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        config.logo = reader.result;
+        document.getElementById("previewLogo").src = config.logo;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function addField() {
+      const inp = document.getElementById("newFieldInput");
+      if (!inp.value.trim()) return;
+      config.customFields = config.customFields || [];
+      config.customFields.push(inp.value.trim());
+      inp.value = "";
+      renderFields();
+    }
+
+    function removeField(i) {
+      config.customFields.splice(i, 1);
+      renderFields();
+    }
+
+    function renderFields() {
+      const box = document.getElementById("customFieldsBox");
+      box.innerHTML = (config.customFields || []).map((f, i) =>
+        `<span class="field-tag">${f} <button type="button" onclick="removeField(${i})" style="background:#dc2626; color:#fff; border:none; border-radius:4px; cursor:pointer;">×</button></span>`
+      ).join("");
+    }
+
+    async function saveConfigToSheet() {
+      config.schoolName = document.getElementById("cfgSchoolName").value.trim();
+      config.subtitle = document.getElementById("cfgSubtitle").value.trim();
+      config.contact = document.getElementById("cfgContact").value.trim();
+      config.instituteWhatsApp = document.getElementById("cfgInstituteWA").value.trim();
+      config.whatsappGroupLink = document.getElementById("cfgGroupLink").value.trim();
+
+      await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "saveConfig", config })
+      });
+      alert("Settings saved to Google Sheet!");
+    }
+
+    async function addGalleryPhoto(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const title = document.getElementById("galTitle").value.trim() || file.name;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        gallery.push({ title, img: reader.result });
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "saveGallery", gallery })
+        });
+        document.getElementById("galTitle").value = "";
+        e.target.value = "";
+        renderGallery();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function deleteGalleryPhoto(idx) {
+      gallery.splice(idx, 1);
+      await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "saveGallery", gallery })
+      });
+      renderGallery();
+    }
+
+    function renderGallery() {
+      const grid = document.getElementById("galleryAdminGrid");
+      grid.innerHTML = gallery.map((g, i) => `
+        <div class="g-card">
+          <img src="${g.img}" />
+          <p style="font-size:0.84rem; font-weight:600; margin:6px 0;">${g.title}</p>
+          <button class="btn btn-red" style="padding:4px 10px; font-size:0.78rem;" onclick="deleteGalleryPhoto(${i})">Delete</button>
+        </div>
+      `).join("");
+    }
+
+    function broadcastToGroup() {
+      const txt = document.getElementById("adminMsg").value.trim();
+      if (!txt) return alert("Type a message first.");
+      const msg = `*${config.schoolName} — Notice*\n\n${txt}`;
+      const link = (config.whatsappGroupLink || "").trim();
+      if (link.includes("chat.whatsapp.com")) {
+        navigator.clipboard?.writeText(msg);
+        alert("Message copied! Paste it inside the WhatsApp Group.");
+        window.open(link, "_blank");
+      } else {
+        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+      }
+    }
+
+    function sendAttendanceWhatsApp() {
+      const cls = document.getElementById("attClass").value.trim() || "Class";
+      const dt = document.getElementById("attDate").value || new Date().toISOString().slice(0, 10);
+      const list = Array.from(document.querySelectorAll(".att-cb:checked")).map(c => c.value);
+      const msg =
+`*${config.schoolName} - Attendance*\n` +
+`Class: ${cls} | Date: ${dt}\n` +
+`Total Present: ${list.length}\n\n` +
+list.map((item, i) => `${i + 1}. ${item}`).join("\n");
+
+      const link = (config.whatsappGroupLink || "").trim();
+      if (link.includes("chat.whatsapp.com")) {
+        navigator.clipboard?.writeText(msg);
+        alert("Attendance copied! Paste it in the WhatsApp Group.");
+        window.open(link, "_blank");
+      } else {
+        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+      }
+    }
+
+    document.getElementById("attDate").value = new Date().toISOString().slice(0, 10);
+    loadAllFromSheet();
+  </script>
+</body>
+</html>
